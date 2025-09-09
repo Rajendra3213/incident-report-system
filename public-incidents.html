@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Incident Reports</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #3498db;
+        }
+        h1 { 
+            color: #2c3e50; 
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.3);
+        }
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+        }
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: #ecf0f1;
+            color: #2c3e50;
+        }
+        .filter-btn.active {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            transform: translateY(-2px);
+        }
+        .incidents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        .incident-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-left: 5px solid #3498db;
+            transition: all 0.3s ease;
+        }
+        .incident-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        .incident-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        .incident-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        .incident-category {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: white;
+        }
+        .category-violence { background: #e74c3c; }
+        .category-arrest { background: #9b59b6; }
+        .category-injury { background: #e67e22; }
+        .category-property { background: #f39c12; }
+        .category-roadblock { background: #34495e; }
+        .category-gathering { background: #3498db; }
+        .category-emergency { background: #c0392b; }
+        .incident-content {
+            color: #7f8c8d;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        .incident-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+            color: #95a5a6;
+            border-top: 1px solid #ecf0f1;
+            padding-top: 15px;
+        }
+        .incident-time {
+            font-weight: 600;
+        }
+        .incident-location {
+            color: #3498db;
+            cursor: pointer;
+        }
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+        .nav-back {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #34495e, #2c3e50);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .nav-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 73, 94, 0.3);
+        }
+        .refresh-btn {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 204, 113, 0.3);
+        }
+        @media (max-width: 768px) {
+            .container { padding: 20px; margin: 10px; }
+            .incidents-grid { grid-template-columns: 1fr; }
+            .filters { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="incident-reporter.html" class="nav-back">← Back to Reporter</a>
+        
+        <div class="header">
+            <h1>📊 Public Incident Reports</h1>
+            <p>Real-time incident monitoring dashboard</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <span class="stat-number" id="total-incidents">0</span>
+                <span>Total Reports</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="today-incidents">0</span>
+                <span>Today</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="active-incidents">0</span>
+                <span>Last Hour</span>
+            </div>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" data-category="all">All Incidents</button>
+            <button class="filter-btn" data-category="violence">Violence</button>
+            <button class="filter-btn" data-category="arrest">Arrests</button>
+            <button class="filter-btn" data-category="injury">Injuries</button>
+            <button class="filter-btn" data-category="property">Property</button>
+            <button class="filter-btn" data-category="roadblock">Roadblocks</button>
+            <button class="filter-btn" data-category="gathering">Gatherings</button>
+            <button class="refresh-btn" onclick="loadIncidents()">🔄 Refresh</button>
+        </div>
+
+        <div id="incidents-container">
+            <div class="loading">Loading incidents...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api/v3';
+        let allIncidents = [];
+        let currentFilter = 'all';
+
+        async function loadIncidents() {
+            try {
+                const response = await fetch(`${API_BASE}/posts`);
+                if (response.ok) {
+                    const data = await response.json();
+                    allIncidents = data.results || [];
+                    updateStats();
+                    displayIncidents();
+                } else {
+                    // Fallback to mock data for demo
+                    loadMockData();
+                }
+            } catch (error) {
+                console.error('Error loading incidents:', error);
+                loadMockData();
+            }
+        }
+
+        function loadMockData() {
+            allIncidents = [
+                {
+                    id: 1,
+                    title: "Violence reported at Main Square",
+                    content: "Clashes between protesters and police reported near the main square area. Multiple injuries reported.",
+                    created: new Date(Date.now() - 30 * 60000).toISOString(),
+                    values: { category: "violence" }
+                },
+                {
+                    id: 2,
+                    title: "Road blockade on Highway 1",
+                    content: "Protesters have blocked the main highway causing significant traffic disruption.",
+                    created: new Date(Date.now() - 45 * 60000).toISOString(),
+                    values: { category: "roadblock" }
+                },
+                {
+                    id: 3,
+                    title: "Multiple arrests near Parliament",
+                    content: "Police have arrested several protesters near the parliament building.",
+                    created: new Date(Date.now() - 60 * 60000).toISOString(),
+                    values: { category: "arrest" }
+                },
+                {
+                    id: 4,
+                    title: "Large gathering at City Center",
+                    content: "Thousands of protesters have gathered at the city center for peaceful demonstration.",
+                    created: new Date(Date.now() - 90 * 60000).toISOString(),
+                    values: { category: "gathering" }
+                },
+                {
+                    id: 5,
+                    title: "Property damage reported",
+                    content: "Several shop windows broken and vehicles damaged during the protest.",
+                    created: new Date(Date.now() - 120 * 60000).toISOString(),
+                    values: { category: "property" }
+                }
+            ];
+            updateStats();
+            displayIncidents();
+        }
+
+        function updateStats() {
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
+
+            const todayIncidents = allIncidents.filter(incident => 
+                new Date(incident.created) >= today
+            );
+            const recentIncidents = allIncidents.filter(incident => 
+                new Date(incident.created) >= oneHourAgo
+            );
+
+            document.getElementById('total-incidents').textContent = allIncidents.length;
+            document.getElementById('today-incidents').textContent = todayIncidents.length;
+            document.getElementById('active-incidents').textContent = recentIncidents.length;
+        }
+
+        function displayIncidents() {
+            const container = document.getElementById('incidents-container');
+            const filteredIncidents = currentFilter === 'all' 
+                ? allIncidents 
+                : allIncidents.filter(incident => incident.values?.category === currentFilter);
+
+            if (filteredIncidents.length === 0) {
+                container.innerHTML = '<div class="loading">No incidents found for the selected filter.</div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="incidents-grid">
+                    ${filteredIncidents.map(incident => `
+                        <div class="incident-card">
+                            <div class="incident-header">
+                                <div>
+                                    <div class="incident-title">${incident.title}</div>
+                                </div>
+                                <span class="incident-category category-${incident.values?.category || 'other'}">
+                                    ${(incident.values?.category || 'other').toUpperCase()}
+                                </span>
+                            </div>
+                            <div class="incident-content">${incident.content}</div>
+                            <div class="incident-meta">
+                                <span class="incident-time">${formatTime(incident.created)}</span>
+                                <span class="incident-location" onclick="showLocation()">📍 View Location</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffMins < 1440) return `${Math.floor(diffMins / 60)}h ago`;
+            return date.toLocaleDateString();
+        }
+
+        function showLocation() {
+            alert('Location viewing feature will be implemented with map integration');
+        }
+
+        // Filter functionality
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.dataset.category) {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.dataset.category;
+                    displayIncidents();
+                }
+            });
+        });
+
+        // Auto-refresh every 30 seconds
+        setInterval(loadIncidents, 30000);
+
+        // Initial load
+        loadIncidents();
+    </script>
+</body>
+</html>

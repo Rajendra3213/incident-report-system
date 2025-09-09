@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protest Incident Reporter</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { 
+            max-width: 700px; 
+            margin: 0 auto; 
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h1 { 
+            color: #2c3e50; 
+            margin-bottom: 10px; 
+            font-size: 2.5em;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 15px;
+            border-left: 4px solid #3498db;
+        }
+        .quick-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .emergency { background: linear-gradient(45deg, #e74c3c, #c0392b); }
+        .violence { background: linear-gradient(45deg, #e67e22, #d35400); }
+        .arrest { background: linear-gradient(45deg, #9b59b6, #8e44ad); }
+        .quick-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+        .form-section {
+            background: rgba(236, 240, 241, 0.5);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        .form-group { margin-bottom: 25px; }
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: 600; 
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+        input, select, textarea { 
+            width: 100%; 
+            padding: 15px; 
+            border: 2px solid #ecf0f1; 
+            border-radius: 10px; 
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.9);
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            transform: translateY(-1px);
+        }
+        textarea { height: 120px; resize: vertical; }
+        .btn { 
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white; 
+            padding: 18px 35px; 
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-size: 18px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn:hover { 
+            background: linear-gradient(45deg, #27ae60, #229954);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(46, 204, 113, 0.3);
+        }
+        .location-btn { 
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            margin-bottom: 15px;
+            padding: 12px 20px;
+            font-size: 16px;
+        }
+        .location-btn:hover { 
+            background: linear-gradient(45deg, #2980b9, #1f618d);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.3);
+        }
+        .status { 
+            padding: 15px; 
+            margin: 15px 0; 
+            border-radius: 10px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .success { 
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+        .error { 
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+        .nav-links {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(52, 152, 219, 0.2);
+        }
+        .nav-links a {
+            display: inline-block;
+            margin: 0 15px;
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #34495e, #2c3e50);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .nav-links a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 73, 94, 0.3);
+        }
+        @media (max-width: 768px) {
+            .container { padding: 25px; margin: 10px; }
+            h1 { font-size: 2em; }
+            .quick-actions { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚨 Incident Reporter</h1>
+            <p class="subtitle">Report incidents quickly and safely during protests</p>
+        </div>
+
+        <div class="quick-actions">
+            <button type="button" class="quick-btn emergency" onclick="quickReport('emergency')">🚨 EMERGENCY</button>
+            <button type="button" class="quick-btn violence" onclick="quickReport('violence')">⚡ VIOLENCE</button>
+            <button type="button" class="quick-btn arrest" onclick="quickReport('arrest')">👮 ARREST</button>
+        </div>
+        
+        <div class="form-section">
+        <form id="incidentForm">
+            <div class="form-group">
+                <label for="title">Incident Title *</label>
+                <input type="text" id="title" required placeholder="Brief description of incident">
+            </div>
+
+            <div class="form-group">
+                <label for="category">Incident Type *</label>
+                <select id="category" required>
+                    <option value="">Select incident type</option>
+                    <option value="violence">Violence/Clashes</option>
+                    <option value="arrest">Arrests</option>
+                    <option value="injury">Injuries</option>
+                    <option value="property">Property Damage</option>
+                    <option value="roadblock">Road Blockade</option>
+                    <option value="gathering">Large Gathering</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description *</label>
+                <textarea id="description" required placeholder="Detailed description of what happened"></textarea>
+            </div>
+
+            <div class="form-group">
+                <button type="button" class="btn location-btn" onclick="getLocation()">📍 Get Current Location</button>
+                <input type="text" id="location" placeholder="Location will appear here" readonly>
+                <input type="hidden" id="latitude">
+                <input type="hidden" id="longitude">
+            </div>
+
+            <div class="form-group">
+                <label for="reporter">Reporter Name (Optional)</label>
+                <input type="text" id="reporter" placeholder="Your name (optional)">
+            </div>
+
+            <div class="form-group">
+                <label for="contact">Contact (Optional)</label>
+                <input type="text" id="contact" placeholder="Phone or email (optional)">
+            </div>
+
+            <button type="submit" class="btn">Submit Incident Report</button>
+        </form>
+        </div>
+
+        <div id="status"></div>
+        
+        <div class="nav-links">
+            <a href="public-incidents.html">📊 View Public Reports</a>
+            <a href="#" onclick="window.location.reload()">🔄 New Report</a>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api/v3';
+        
+        function quickReport(type) {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    async position => {
+                        const quickData = {
+                            title: `${type.toUpperCase()} - Quick Report`,
+                            content: `Quick report of ${type} incident at ${new Date().toLocaleString()}`,
+                            form_id: 1,
+                            type: 'report',
+                            status: 'published',
+                            values: {
+                                category: type,
+                                location: {
+                                    lat: position.coords.latitude,
+                                    lon: position.coords.longitude
+                                },
+                                quick_report: true
+                            }
+                        };
+                        
+                        try {
+                            const response = await fetch(`${API_BASE}/posts`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(quickData)
+                            });
+                            
+                            if (response.ok) {
+                                showStatus(`${type.toUpperCase()} report submitted successfully!`, 'success');
+                            } else {
+                                throw new Error('Failed to submit');
+                            }
+                        } catch (error) {
+                            showStatus('Error submitting quick report', 'error');
+                        }
+                    },
+                    () => showStatus('Location required for quick reports', 'error')
+                );
+            } else {
+                showStatus('Geolocation not supported', 'error');
+            }
+        }
+        
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        document.getElementById('latitude').value = position.coords.latitude;
+                        document.getElementById('longitude').value = position.coords.longitude;
+                        document.getElementById('location').value = 
+                            `${position.coords.latitude.toFixed(6)}, ${position.coords.longitude.toFixed(6)}`;
+                        showStatus('Location captured successfully', 'success');
+                    },
+                    error => showStatus('Unable to get location: ' + error.message, 'error')
+                );
+            } else {
+                showStatus('Geolocation not supported', 'error');
+            }
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.innerHTML = `<div class="status ${type}">${message}</div>`;
+            setTimeout(() => status.innerHTML = '', 5000);
+        }
+
+        document.getElementById('incidentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                title: document.getElementById('title').value,
+                content: document.getElementById('description').value,
+                form_id: 1, // Default form ID
+                type: 'report',
+                status: 'published',
+                values: {
+                    category: document.getElementById('category').value,
+                    reporter: document.getElementById('reporter').value,
+                    contact: document.getElementById('contact').value
+                }
+            };
+
+            const lat = document.getElementById('latitude').value;
+            const lon = document.getElementById('longitude').value;
+            
+            if (lat && lon) {
+                formData.values.location = {
+                    lat: parseFloat(lat),
+                    lon: parseFloat(lon)
+                };
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/posts`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    showStatus('Incident reported successfully!', 'success');
+                    document.getElementById('incidentForm').reset();
+                } else {
+                    throw new Error('Failed to submit report');
+                }
+            } catch (error) {
+                showStatus('Error submitting report. Please try again.', 'error');
+                console.error('Error:', error);
+            }
+        });
+    </script>
+</body>
+</html>

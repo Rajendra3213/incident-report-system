@@ -1,0 +1,88 @@
+{
+  "categories": [
+    {
+      "tag": "violence",
+      "parent_id": null,
+      "type": "category",
+      "color": "#FF5722",
+      "icon": "alert-triangle",
+      "priority": 1,
+      "translations": {
+        "en": {
+          "tag": "Violence/Clashes",
+          "description": "Physical violence, clashes between groups or with authorities"
+        }
+      }
+    },
+    {
+      "tag": "arrest",
+      "parent_id": null,
+      "type": "category", 
+      "color": "#9C27B0",
+      "icon": "user-x",
+      "priority": 2,
+      "translations": {
+        "en": {
+          "tag": "Arrests",
+          "description": "Arrests or detentions by authorities"
+        }
+      }
+    },
+    {
+      "tag": "injury",
+      "parent_id": null,
+      "type": "category",
+      "color": "#F44336",
+      "icon": "heart",
+      "priority": 3,
+      "translations": {
+        "en": {
+          "tag": "Injuries",
+          "description": "People injured during protests"
+        }
+      }
+    },
+    {
+      "tag": "property",
+      "parent_id": null,
+      "type": "category",
+      "color": "#FF9800",
+      "icon": "home",
+      "priority": 4,
+      "translations": {
+        "en": {
+          "tag": "Property Damage",
+          "description": "Damage to buildings, vehicles, or other property"
+        }
+      }
+    },
+    {
+      "tag": "roadblock",
+      "parent_id": null,
+      "type": "category",
+      "color": "#607D8B",
+      "icon": "alert-circle",
+      "priority": 5,
+      "translations": {
+        "en": {
+          "tag": "Road Blockade",
+          "description": "Roads blocked or traffic disrupted"
+        }
+      }
+    },
+    {
+      "tag": "gathering",
+      "parent_id": null,
+      "type": "category",
+      "color": "#2196F3",
+      "icon": "users",
+      "priority": 6,
+      "translations": {
+        "en": {
+          "tag": "Large Gathering",
+          "description": "Large crowds or assemblies"
+        }
+      }
+    }
+  ]
+}

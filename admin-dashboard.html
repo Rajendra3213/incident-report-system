@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Incident Management</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(180deg, #2c3e50, #34495e);
+            color: white;
+            padding: 20px 0;
+            z-index: 1000;
+        }
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 0 20px;
+            color: #ecf0f1;
+        }
+        .sidebar ul {
+            list-style: none;
+        }
+        .sidebar li {
+            margin-bottom: 5px;
+        }
+        .sidebar a {
+            display: block;
+            padding: 15px 25px;
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background: rgba(52, 152, 219, 0.2);
+            color: white;
+            border-left: 4px solid #3498db;
+        }
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2em;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid #3498db;
+        }
+        .stat-card.urgent { border-left-color: #e74c3c; }
+        .stat-card.warning { border-left-color: #f39c12; }
+        .stat-card.success { border-left-color: #2ecc71; }
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #2c3e50;
+            display: block;
+        }
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin-top: 5px;
+        }
+        .content-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        .section-title {
+            font-size: 1.5em;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+        }
+        .btn-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        .btn-success {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .incident-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .incident-table th,
+        .incident-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        .incident-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-verified { background: #d4edda; color: #155724; }
+        .status-urgent { background: #f8d7da; color: #721c24; }
+        .priority-high { color: #e74c3c; font-weight: bold; }
+        .priority-medium { color: #f39c12; }
+        .priority-low { color: #2ecc71; }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .main-content { margin-left: 0; padding: 15px; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>🛡️ Admin Panel</h2>
+        <ul>
+            <li><a href="#" class="active">📊 Dashboard</a></li>
+            <li><a href="#">📋 All Reports</a></li>
+            <li><a href="#">⚠️ Urgent Cases</a></li>
+            <li><a href="#">👥 Users</a></li>
+            <li><a href="#">📍 Map View</a></li>
+            <li><a href="#">⚙️ Settings</a></li>
+            <li><a href="incident-reporter.html">🔙 Public View</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Incident Management Dashboard</h1>
+            <div class="user-info">
+                <span>Admin User</span>
+                <button class="btn btn-danger">Logout</button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card urgent">
+                <span class="stat-number" id="urgent-count">12</span>
+                <span class="stat-label">Urgent Reports</span>
+            </div>
+            <div class="stat-card warning">
+                <span class="stat-number" id="pending-count">28</span>
+                <span class="stat-label">Pending Review</span>
+            </div>
+            <div class="stat-card success">
+                <span class="stat-number" id="resolved-count">156</span>
+                <span class="stat-label">Resolved Today</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="total-count">196</span>
+                <span class="stat-label">Total Reports</span>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <div class="section-header">
+                <h2 class="section-title">Recent Incident Reports</h2>
+                <div>
+                    <button class="btn btn-primary" onclick="refreshData()">🔄 Refresh</button>
+                    <button class="btn btn-success" onclick="exportData()">📊 Export</button>
+                </div>
+            </div>
+
+            <table class="incident-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Time</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="incidents-tbody">
+                    <tr>
+                        <td>#001</td>
+                        <td>Violence at Main Square</td>
+                        <td>Violence</td>
+                        <td><span class="status-badge status-urgent">Urgent</span></td>
+                        <td><span class="priority-high">High</span></td>
+                        <td>5 min ago</td>
+                        <td>
+                            <button class="btn btn-primary" onclick="viewIncident(1)">View</button>
+                            <button class="btn btn-success" onclick="verifyIncident(1)">Verify</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>#002</td>
+                        <td>Road Blockade Highway 1</td>
+                        <td>Roadblock</td>
+                        <td><span class="status-badge status-pending">Pending</span></td>
+                        <td><span class="priority-medium">Medium</span></td>
+                        <td>12 min ago</td>
+                        <td>
+                            <button class="btn btn-primary" onclick="viewIncident(2)">View</button>
+                            <button class="btn btn-success" onclick="verifyIncident(2)">Verify</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>#003</td>
+                        <td>Arrests near Parliament</td>
+                        <td>Arrest</td>
+                        <td><span class="status-badge status-verified">Verified</span></td>
+                        <td><span class="priority-high">High</span></td>
+                        <td>18 min ago</td>
+                        <td>
+                            <button class="btn btn-primary" onclick="viewIncident(3)">View</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>#004</td>
+                        <td>Large Gathering City Center</td>
+                        <td>Gathering</td>
+                        <td><span class="status-badge status-verified">Verified</span></td>
+                        <td><span class="priority-low">Low</span></td>
+                        <td>25 min ago</td>
+                        <td>
+                            <button class="btn btn-primary" onclick="viewIncident(4)">View</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="content-section">
+            <div class="section-header">
+                <h2 class="section-title">Quick Actions</h2>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                <button class="btn btn-danger" onclick="emergencyAlert()">🚨 Send Emergency Alert</button>
+                <button class="btn btn-primary" onclick="generateReport()">📊 Generate Report</button>
+                <button class="btn btn-success" onclick="bulkVerify()">✅ Bulk Verify</button>
+                <button class="btn btn-primary" onclick="viewMap()">🗺️ View Map</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function viewIncident(id) {
+            alert(`Viewing incident #${id} - Full details would be shown in a modal or new page`);
+        }
+
+        function verifyIncident(id) {
+            if (confirm(`Verify incident #${id}?`)) {
+                alert(`Incident #${id} has been verified`);
+                // Update UI to show verified status
+            }
+        }
+
+        function refreshData() {
+            alert('Refreshing data from server...');
+            // Implement actual data refresh
+        }
+
+        function exportData() {
+            alert('Exporting incident data to CSV...');
+            // Implement CSV export functionality
+        }
+
+        function emergencyAlert() {
+            if (confirm('Send emergency alert to all users?')) {
+                alert('Emergency alert sent to all registered users');
+            }
+        }
+
+        function generateReport() {
+            alert('Generating comprehensive incident report...');
+        }
+
+        function bulkVerify() {
+            if (confirm('Verify all pending incidents?')) {
+                alert('All pending incidents have been verified');
+            }
+        }
+
+        function viewMap() {
+            alert('Opening map view with incident locations...');
+        }
+
+        // Auto-refresh dashboard every 30 seconds
+        setInterval(() => {
+            console.log('Auto-refreshing dashboard data...');
+            // Implement actual data refresh
+        }, 30000);
+    </script>
+</body>
+</html>

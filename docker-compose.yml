@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  ushahidi:
+    image: ushahidi/platform:latest
+    ports:
+      - "8080:80"
+    environment:
+      - DB_HOST=mysql
+      - DB_DATABASE=ushahidi
+      - DB_USERNAME=ushahidi
+      - DB_PASSWORD=ushahidi123
+      - APP_KEY=base64:ZW1lcmdlbmN5LWtleS0yMDI0LXVzaGFoaWRpLXByb3Rlc3Q=
+      - CACHE_DRIVER=redis
+      - QUEUE_DRIVER=redis
+      - REDIS_HOST=redis
+    depends_on:
+      - mysql
+      - redis
+    volumes:
+      - ./storage:/var/www/storage
+      - ./config:/var/www/config
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      - MYSQL_ROOT_PASSWORD=root123
+      - MYSQL_DATABASE=ushahidi
+      - MYSQL_USER=ushahidi
+      - MYSQL_PASSWORD=ushahidi123
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./ssl:/etc/nginx/ssl
+      - .:/usr/share/nginx/html
+    depends_on:
+      - ushahidi
+
+volumes:
+  mysql_data:
